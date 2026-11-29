@@ -115,6 +115,21 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = "tasks.Worker"
 
+LOGIN_URL = "login"
+
+LOGIN_REDIRECT_URL = "tasks:index"
+
+LOGOUT_REDIRECT_URL = "login"
+
+
+# Security settings used when the project runs without debug mode
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

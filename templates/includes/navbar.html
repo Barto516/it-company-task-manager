@@ -7,11 +7,24 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="main-navbar">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'tasks:index' %}">Home</a>
-        </li>
-      </ul>
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:index' %}">Home</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="navbar-text">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="ms-auto">
+          <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Sign in</a>
+        </div>
+      {% endif %}
     </div>
   </div>
 </nav>
