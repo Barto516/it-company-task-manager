@@ -12,6 +12,9 @@
           <li class="nav-item">
             <a class="nav-link" href="{% url 'tasks:index' %}">Home</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:task-list' %}">Tasks</a>
+          </li>
         </ul>
         <div class="d-flex align-items-center gap-3">
           <span class="navbar-text">{{ user.username }}</span>

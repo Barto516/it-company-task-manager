@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 
 class Position(models.Model):
@@ -90,6 +91,13 @@ class Task(models.Model):
         blank=True,
     )
 
+    PRIORITY_BADGES = {
+        Priority.URGENT.value: "danger",
+        Priority.HIGH.value: "warning",
+        Priority.MEDIUM.value: "primary",
+        Priority.LOW.value: "secondary",
+    }
+
     class Meta:
         ordering = ("is_completed", "deadline", "name")
 
@@ -98,3 +106,11 @@ class Task(models.Model):
 
     def get_absolute_url(self) -> str:
         return reverse("tasks:task-detail", kwargs={"pk": self.pk})
+
+    @property
+    def is_overdue(self) -> bool:
+        return not self.is_completed and self.deadline < timezone.localdate()
+
+    @property
+    def priority_badge(self) -> str:
+        return self.PRIORITY_BADGES.get(self.priority, "secondary")

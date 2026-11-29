@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.name }} | IT Task Manager{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h2 mb-1">{{ task.name }}</h1>
+      <span class="badge text-bg-{{ task.priority_badge }}">{{ task.get_priority_display }}</span>
+      <span class="badge text-bg-dark">{{ task.task_type.name }}</span>
+      {% if task.is_completed %}
+        <span class="badge text-bg-success">Completed</span>
+      {% elif task.is_overdue %}
+        <span class="badge text-bg-danger">Overdue</span>
+      {% else %}
+        <span class="badge text-bg-light">In progress</span>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'tasks:task-toggle-completion' pk=task.pk %}">
+        {% csrf_token %}
+        {% if task.is_completed %}
+          <button type="submit" class="btn btn-outline-secondary">Reopen</button>
+        {% else %}
+          <button type="submit" class="btn btn-success">Mark as done</button>
+        {% endif %}
+      </form>
+      <a href="{% url 'tasks:task-update' pk=task.pk %}" class="btn btn-outline-primary">Edit</a>
+      <a href="{% url 'tasks:task-delete' pk=task.pk %}" class="btn btn-outline-danger">Delete</a>
+    </div>
+  </div>
+
+  <div class="card stat-card mb-3">
+    <div class="card-body">
+      <p class="mb-2"><strong>Deadline:</strong> {{ task.deadline|date:"d M Y" }}</p>
+      <p class="mb-0"><strong>Description:</strong></p>
+      <p class="mb-0">{{ task.description|default:"No description."|linebreaksbr }}</p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <h2 class="h5">Assignees</h2>
+          <ul class="mb-0">
+            {% for worker in task.assignees.all %}
+              <li>{{ worker }}</li>
+            {% empty %}
+              <li class="text-muted">Nobody is assigned yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card stat-card h-100">
+        <div class="card-body">
+          <h2 class="h5">Tags</h2>
+          {% for tag in task.tags.all %}
+            <span class="badge text-bg-info">{{ tag.name }}</span>
+          {% empty %}
+            <span class="text-muted">No tags.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

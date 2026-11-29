@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete task | IT Task Manager{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card stat-card">
+        <div class="card-body p-4">
+          <h1 class="h4">Delete task</h1>
+          <p>Are you sure you want to delete the task "{{ task.name }}"? This cannot be undone.</p>
+          <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{{ task.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

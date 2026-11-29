@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit task{% else %}New task{% endif %} | IT Task Manager{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card stat-card">
+        <div class="card-body p-4">
+          <h1 class="h3 mb-3">{% if object %}Edit task{% else %}New task{% endif %}</h1>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'tasks:task-list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
