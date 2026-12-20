@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Workers | IT Task Manager{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Workers</h1>
+    <a href="{% url 'tasks:worker-create' %}" class="btn btn-primary">New worker</a>
+  </div>
+
+  {% if worker_list %}
+    <div class="card stat-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>First name</th>
+              <th>Last name</th>
+              <th>Position</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for worker in worker_list %}
+              <tr>
+                <td>
+                  <a href="{{ worker.get_absolute_url }}">{{ worker.username }}</a>
+                  {% if worker == user %}(Me){% endif %}
+                </td>
+                <td>{{ worker.first_name }}</td>
+                <td>{{ worker.last_name }}</td>
+                <td>{{ worker.position.name|default:"-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted">There are no workers yet.</p>
+  {% endif %}
+{% endblock %}

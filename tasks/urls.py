@@ -6,7 +6,13 @@ from tasks.views import (
     TaskDetailView,
     TaskListView,
     TaskUpdateView,
+    WorkerCreateView,
+    WorkerDeleteView,
+    WorkerDetailView,
+    WorkerListView,
+    WorkerUpdateView,
     index,
+    toggle_task_assignment,
     toggle_task_completion,
 )
 
@@ -29,6 +35,28 @@ urlpatterns = [
         "tasks/<int:pk>/toggle-completion/",
         toggle_task_completion,
         name="task-toggle-completion",
+    ),
+    path(
+        "tasks/<int:pk>/toggle-assignment/",
+        toggle_task_assignment,
+        name="task-toggle-assignment",
+    ),
+    path("workers/", WorkerListView.as_view(), name="worker-list"),
+    path("workers/create/", WorkerCreateView.as_view(), name="worker-create"),
+    path(
+        "workers/<int:pk>/",
+        WorkerDetailView.as_view(),
+        name="worker-detail",
+    ),
+    path(
+        "workers/<int:pk>/update/",
+        WorkerUpdateView.as_view(),
+        name="worker-update",
+    ),
+    path(
+        "workers/<int:pk>/delete/",
+        WorkerDeleteView.as_view(),
+        name="worker-delete",
     ),
 ]
 

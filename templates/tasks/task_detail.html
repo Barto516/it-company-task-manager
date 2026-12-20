@@ -43,13 +43,21 @@
       <div class="card stat-card h-100">
         <div class="card-body">
           <h2 class="h5">Assignees</h2>
-          <ul class="mb-0">
+          <ul>
             {% for worker in task.assignees.all %}
-              <li>{{ worker }}</li>
+              <li><a href="{{ worker.get_absolute_url }}">{{ worker }}</a></li>
             {% empty %}
               <li class="text-muted">Nobody is assigned yet.</li>
             {% endfor %}
           </ul>
+          <form method="post" action="{% url 'tasks:task-toggle-assignment' pk=task.pk %}">
+            {% csrf_token %}
+            {% if user in task.assignees.all %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Remove me from this task</button>
+            {% else %}
+              <button type="submit" class="btn btn-outline-success btn-sm">Assign me to this task</button>
+            {% endif %}
+          </form>
         </div>
       </div>
     </div>
