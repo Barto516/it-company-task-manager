@@ -1,0 +1,7 @@
+<form method="get" class="d-flex gap-2 mb-3">
+  {{ search_form.query }}
+  <button type="submit" class="btn btn-outline-primary">Search</button>
+  {% if search_form.query.value %}
+    <a href="{{ request.path }}" class="btn btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>

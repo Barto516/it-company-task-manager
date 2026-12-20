@@ -1,0 +1,45 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'tasks:index' %}">IT Task Manager</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#main-navbar" aria-controls="main-navbar"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="main-navbar">
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:index' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:task-list' %}">Tasks</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:worker-list' %}">Workers</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:position-list' %}">Positions</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:task-type-list' %}">Task types</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'tasks:tag-list' %}">Tags</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <a class="navbar-text" href="{{ user.get_absolute_url }}">{{ user.username }}</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="ms-auto">
+          <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Sign in</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>

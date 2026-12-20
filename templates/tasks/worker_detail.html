@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ worker.username }} | IT Task Manager{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h2 mb-1">{{ worker }}</h1>
+      <span class="badge text-bg-dark">{{ worker.position.name|default:"No position" }}</span>
+    </div>
+    {% if user == worker or user.is_superuser %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'tasks:worker-update' pk=worker.pk %}" class="btn btn-outline-primary">Edit</a>
+        <a href="{% url 'tasks:worker-delete' pk=worker.pk %}" class="btn btn-outline-danger">Delete</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card stat-card mb-3">
+    <div class="card-body">
+      <p class="mb-2"><strong>Username:</strong> {{ worker.username }}</p>
+      <p class="mb-0"><strong>Email:</strong> {{ worker.email|default:"-" }}</p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      {% include "includes/worker_tasks.html" with title="In progress" tasks=pending_tasks empty_text="No tasks in progress." %}
+    </div>
+    <div class="col-md-6">
+      {% include "includes/worker_tasks.html" with title="Completed" tasks=completed_tasks empty_text="No completed tasks yet." %}
+    </div>
+  </div>
+{% endblock %}
