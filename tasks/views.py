@@ -159,11 +159,14 @@ class WorkerListView(LoginRequiredMixin, SearchMixin, generic.ListView):
 
 class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
     model = get_user_model()
-    queryset = (
-        get_user_model()
-        .objects.select_related("position")
-        .prefetch_related("tasks__task_type")
-    )
+    queryset = get_user_model().objects.select_related("position")
+
+    def get_context_data(self, **kwargs) -> dict:
+        context = super().get_context_data(**kwargs)
+        tasks = self.object.tasks.select_related("task_type")
+        context["pending_tasks"] = tasks.filter(is_completed=False)
+        context["completed_tasks"] = tasks.filter(is_completed=True)
+        return context
 
 
 class WorkerCreateView(

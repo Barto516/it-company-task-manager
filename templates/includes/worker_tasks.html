@@ -1,0 +1,19 @@
+<div class="card stat-card h-100">
+  <div class="card-body">
+    <h2 class="h5">{{ title }} ({{ tasks|length }})</h2>
+    <ul class="list-unstyled mb-0">
+      {% for task in tasks %}
+        <li class="py-2 border-top">
+          <a href="{{ task.get_absolute_url }}">{{ task.name }}</a>
+          <span class="badge text-bg-{{ task.priority_badge }}">{{ task.get_priority_display }}</span>
+          {% if task.is_overdue %}
+            <span class="badge text-bg-danger">Overdue</span>
+          {% endif %}
+          <div class="text-muted small">{{ task.task_type.name }}, {{ task.deadline|date:"d M Y" }}</div>
+        </li>
+      {% empty %}
+        <li class="text-muted">{{ empty_text }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

@@ -23,19 +23,12 @@
     </div>
   </div>
 
-  <div class="card stat-card">
-    <div class="card-body">
-      <h2 class="h5">Tasks</h2>
-      <ul class="mb-0">
-        {% for task in worker.tasks.all %}
-          <li>
-            <a href="{{ task.get_absolute_url }}">{{ task.name }}</a>
-            <span class="text-muted">({{ task.task_type.name }}, {{ task.deadline|date:"d M Y" }})</span>
-          </li>
-        {% empty %}
-          <li class="text-muted">No tasks assigned.</li>
-        {% endfor %}
-      </ul>
+  <div class="row g-3">
+    <div class="col-md-6">
+      {% include "includes/worker_tasks.html" with title="In progress" tasks=pending_tasks empty_text="No tasks in progress." %}
+    </div>
+    <div class="col-md-6">
+      {% include "includes/worker_tasks.html" with title="Completed" tasks=completed_tasks empty_text="No completed tasks yet." %}
     </div>
   </div>
 {% endblock %}
