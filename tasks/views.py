@@ -7,9 +7,11 @@ from django.contrib.auth.mixins import (
 )
 from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import ProtectedError
+from django.forms import Form, ModelForm
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import generic
 from django.views.decorators.http import require_POST
 
@@ -19,7 +21,7 @@ from tasks.forms import (
     WorkerCreationForm,
     WorkerUpdateForm,
 )
-from tasks.models import Task
+from tasks.models import Position, Tag, Task, TaskType
 
 
 class TaskManagerLoginView(LoginView):
@@ -169,3 +171,121 @@ class WorkerDeleteView(
     model = get_user_model()
     success_url = reverse_lazy("tasks:worker-list")
     success_message = "Worker was deleted."
+
+
+class NamedModelMixin(LoginRequiredMixin):
+    """Shared behaviour for simple models that only have a name."""
+
+    url_name = ""
+
+    def get_success_url(self) -> str:
+        return reverse(f"tasks:{self.url_name}-list")
+
+    def get_context_data(self, **kwargs) -> dict:
+        context = super().get_context_data(**kwargs)
+        context["model_name"] = self.model._meta.verbose_name
+        context["model_name_plural"] = self.model._meta.verbose_name_plural
+        for action in ("list", "create", "update", "delete"):
+            context[f"{action}_url"] = f"tasks:{self.url_name}-{action}"
+        return context
+
+
+class NamedModelListView(NamedModelMixin, generic.ListView):
+    template_name = "tasks/named_model_list.html"
+    paginate_by = 10
+
+
+class NamedModelFormMixin(NamedModelMixin, SuccessMessageMixin):
+    template_name = "tasks/named_model_form.html"
+    fields = ("name",)
+    success_message = '"%(name)s" was saved.'
+
+    def get_form(self, form_class: type[ModelForm] | None = None) -> ModelForm:
+        form = super().get_form(form_class)
+        form.fields["name"].widget.attrs["autocomplete"] = "off"
+        return form
+
+
+class NamedModelCreateView(NamedModelFormMixin, generic.CreateView):
+    pass
+
+
+class NamedModelUpdateView(NamedModelFormMixin, generic.UpdateView):
+    pass
+
+
+class NamedModelDeleteView(NamedModelMixin, generic.DeleteView):
+    template_name = "tasks/named_model_confirm_delete.html"
+
+    def form_valid(self, form: Form) -> HttpResponse:
+        name = self.object.name
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:
+            messages.error(
+                self.request,
+                f'"{name}" cannot be deleted because some tasks use it.',
+            )
+            return redirect(self.get_success_url())
+        messages.success(self.request, f'"{name}" was deleted.')
+        return response
+
+
+class PositionListView(NamedModelListView):
+    model = Position
+    url_name = "position"
+
+
+class PositionCreateView(NamedModelCreateView):
+    model = Position
+    url_name = "position"
+
+
+class PositionUpdateView(NamedModelUpdateView):
+    model = Position
+    url_name = "position"
+
+
+class PositionDeleteView(NamedModelDeleteView):
+    model = Position
+    url_name = "position"
+
+
+class TaskTypeListView(NamedModelListView):
+    model = TaskType
+    url_name = "task-type"
+
+
+class TaskTypeCreateView(NamedModelCreateView):
+    model = TaskType
+    url_name = "task-type"
+
+
+class TaskTypeUpdateView(NamedModelUpdateView):
+    model = TaskType
+    url_name = "task-type"
+
+
+class TaskTypeDeleteView(NamedModelDeleteView):
+    model = TaskType
+    url_name = "task-type"
+
+
+class TagListView(NamedModelListView):
+    model = Tag
+    url_name = "tag"
+
+
+class TagCreateView(NamedModelCreateView):
+    model = Tag
+    url_name = "tag"
+
+
+class TagUpdateView(NamedModelUpdateView):
+    model = Tag
+    url_name = "tag"
+
+
+class TagDeleteView(NamedModelDeleteView):
+    model = Tag
+    url_name = "tag"

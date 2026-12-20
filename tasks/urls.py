@@ -1,10 +1,22 @@
 from django.urls import path
 
 from tasks.views import (
+    PositionCreateView,
+    PositionDeleteView,
+    PositionListView,
+    PositionUpdateView,
+    TagCreateView,
+    TagDeleteView,
+    TagListView,
+    TagUpdateView,
     TaskCreateView,
     TaskDeleteView,
     TaskDetailView,
     TaskListView,
+    TaskTypeCreateView,
+    TaskTypeDeleteView,
+    TaskTypeListView,
+    TaskTypeUpdateView,
     TaskUpdateView,
     WorkerCreateView,
     WorkerDeleteView,
@@ -58,6 +70,42 @@ urlpatterns = [
         WorkerDeleteView.as_view(),
         name="worker-delete",
     ),
+    path("positions/", PositionListView.as_view(), name="position-list"),
+    path(
+        "positions/create/",
+        PositionCreateView.as_view(),
+        name="position-create",
+    ),
+    path(
+        "positions/<int:pk>/update/",
+        PositionUpdateView.as_view(),
+        name="position-update",
+    ),
+    path(
+        "positions/<int:pk>/delete/",
+        PositionDeleteView.as_view(),
+        name="position-delete",
+    ),
+    path("task-types/", TaskTypeListView.as_view(), name="task-type-list"),
+    path(
+        "task-types/create/",
+        TaskTypeCreateView.as_view(),
+        name="task-type-create",
+    ),
+    path(
+        "task-types/<int:pk>/update/",
+        TaskTypeUpdateView.as_view(),
+        name="task-type-update",
+    ),
+    path(
+        "task-types/<int:pk>/delete/",
+        TaskTypeDeleteView.as_view(),
+        name="task-type-delete",
+    ),
+    path("tags/", TagListView.as_view(), name="tag-list"),
+    path("tags/create/", TagCreateView.as_view(), name="tag-create"),
+    path("tags/<int:pk>/update/", TagUpdateView.as_view(), name="tag-update"),
+    path("tags/<int:pk>/delete/", TagDeleteView.as_view(), name="tag-delete"),
 ]
 
 app_name = "tasks"

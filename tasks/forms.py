@@ -38,6 +38,7 @@ class TaskForm(forms.ModelForm):
             "tags",
         )
         widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "off"}),
             "deadline": forms.DateInput(attrs={"type": "date"}),
             "description": forms.Textarea(attrs={"rows": 4}),
         }
