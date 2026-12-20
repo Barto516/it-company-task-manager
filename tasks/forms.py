@@ -14,6 +14,22 @@ class LoginForm(AuthenticationForm):
     )
 
 
+class SearchForm(forms.Form):
+    query = forms.CharField(
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(
+            attrs={"type": "search", "class": "form-control"},
+        ),
+    )
+
+    def __init__(self, *args, search_label: str = "name", **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        label = f"Search by {search_label}"
+        self.fields["query"].widget.attrs["placeholder"] = label
+        self.fields["query"].widget.attrs["aria-label"] = label
+
+
 class TaskForm(forms.ModelForm):
     assignees = forms.ModelMultipleChoiceField(
         queryset=get_user_model().objects.all(),

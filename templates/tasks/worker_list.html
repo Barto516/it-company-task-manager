@@ -8,6 +8,8 @@
     <a href="{% url 'tasks:worker-create' %}" class="btn btn-primary">New worker</a>
   </div>
 
+  {% include "includes/search.html" %}
+
   {% if worker_list %}
     <div class="card stat-card">
       <div class="table-responsive">
@@ -36,6 +38,9 @@
         </table>
       </div>
     </div>
+    {% include "includes/pagination.html" %}
+  {% elif search_form.query.value %}
+    <p class="text-muted">No workers match "{{ search_form.query.value }}".</p>
   {% else %}
     <p class="text-muted">There are no workers yet.</p>
   {% endif %}

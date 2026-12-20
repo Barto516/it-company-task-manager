@@ -7,7 +7,7 @@ from django.contrib.auth.mixins import (
 )
 from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, QuerySet
 from django.forms import Form, ModelForm
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 
 from tasks.forms import (
     LoginForm,
+    SearchForm,
     TaskForm,
     WorkerCreationForm,
     WorkerUpdateForm,
@@ -51,7 +52,30 @@ def index(request: HttpRequest) -> HttpResponse:
     return render(request, "tasks/index.html", context=context)
 
 
-class TaskListView(LoginRequiredMixin, generic.ListView):
+class SearchMixin:
+    """Filter a list view by the text typed in the search box."""
+
+    search_field = "name"
+
+    def get_queryset(self) -> QuerySet:
+        queryset = super().get_queryset()
+        self.search_form = SearchForm(
+            self.request.GET,
+            search_label=self.search_field,
+        )
+        if self.search_form.is_valid():
+            query = self.search_form.cleaned_data["query"]
+            lookup = f"{self.search_field}__icontains"
+            return queryset.filter(**{lookup: query})
+        return queryset
+
+    def get_context_data(self, **kwargs) -> dict:
+        context = super().get_context_data(**kwargs)
+        context["search_form"] = self.search_form
+        return context
+
+
+class TaskListView(LoginRequiredMixin, SearchMixin, generic.ListView):
     model = Task
     paginate_by = 10
     queryset = Task.objects.select_related("task_type").prefetch_related(
@@ -126,8 +150,9 @@ class AccountOwnerOrSuperuserMixin(UserPassesTestMixin):
         return user.is_superuser or user.pk == self.kwargs["pk"]
 
 
-class WorkerListView(LoginRequiredMixin, generic.ListView):
+class WorkerListView(LoginRequiredMixin, SearchMixin, generic.ListView):
     model = get_user_model()
+    search_field = "username"
     paginate_by = 10
     queryset = get_user_model().objects.select_related("position")
 
@@ -190,7 +215,7 @@ class NamedModelMixin(LoginRequiredMixin):
         return context
 
 
-class NamedModelListView(NamedModelMixin, generic.ListView):
+class NamedModelListView(NamedModelMixin, SearchMixin, generic.ListView):
     template_name = "tasks/named_model_list.html"
     paginate_by = 10
 
